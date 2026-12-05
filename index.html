@@ -399,6 +399,23 @@
         align-self: flex-start; font-size: .68rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
         background: #fff; color: var(--accent); padding: 5px 11px; border-radius: 999px; margin-bottom: 14px;
       }
+      .p-card.wide { grid-column: 1 / -1; }
+      .p-opts { display: grid; gap: 10px; margin-top: 20px; }
+      .p-opt {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        border: 1.5px solid #2e2e2e; border-radius: 16px; padding: 14px 16px; background: #0d0d0d;
+      }
+      .p-opt-info b { display: block; font-size: 1rem; font-weight: 800; }
+      .p-opt-info span { color: var(--muted); font-size: .82rem; }
+      .p-opt-side { display: flex; align-items: center; gap: 12px; }
+      .p-opt-price { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 1.15rem; color: var(--accent-strong); white-space: nowrap; }
+      .btn-sm { padding: 8px 15px; font-size: .85rem; }
+      .honest-note { border: 1px solid #4a2c12; border-radius: 24px; padding: 28px 32px; background: var(--warn-bg); margin-top: 14px; }
+      .honest-note h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; }
+      .honest-note ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; }
+      @media (max-width: 640px) { .honest-note ul { grid-template-columns: 1fr; } }
+      .honest-note li { display: flex; gap: 10px; font-size: .93rem; font-weight: 600; }
+      .honest-note li svg { flex: none; margin-top: 3px; color: var(--ok); }
       .price-card { background: linear-gradient(140deg, var(--accent) 0%, var(--accent-2) 100%); color: #fff; border-radius: 24px; padding: 34px; }
       .price-card .rp { font-size: clamp(2.6rem, 6vw, 3.8rem); font-weight: 900; line-height: 1; letter-spacing: -.02em; }
       .price-card .rp small { font-size: 1rem; font-weight: 700; opacity: .75; }
@@ -494,19 +511,51 @@
 
               <span class="f-label" id="pkgLabel">Pilih paket dulu</span>
               <div class="pkg-grid" role="radiogroup" aria-labelledby="pkgLabel">
-                <label class="pkg-opt sel" id="pkgOptSingle">
+                <label class="pkg-opt sel">
                   <input type="radio" name="pkg" value="single" checked />
                   <span class="pkg-main"><b>Per video</b><span class="pkg-price">Rp1.000</span></span>
                   <span class="pkg-desc">Bayar per video yang di-download. Pas buat coba-coba dulu atau order sesekali.</span>
                 </label>
-                <label class="pkg-opt" id="pkgOptDaily">
+                <label class="pkg-opt">
+                  <input type="radio" name="pkg" value="hemat5" />
+                  <span class="pkg-main"><b>Paket Hemat 5</b><span class="pkg-price">Rp4.500</span></span>
+                  <span class="pkg-desc">5 video, sekali bayar — hemat Rp500 dari harga satuan.</span>
+                </label>
+                <label class="pkg-opt">
+                  <input type="radio" name="pkg" value="hemat10" />
+                  <span class="pkg-tag">Hemat Rp2.000</span>
+                  <span class="pkg-main"><b>Paket Hemat 10</b><span class="pkg-price">Rp8.000</span></span>
+                  <span class="pkg-desc">10 video, sekali bayar — jatuhnya Rp800 per video.</span>
+                </label>
+                <label class="pkg-opt">
+                  <input type="radio" name="pkg" value="saldo10" />
+                  <span class="pkg-main"><b>Saldo Rp10.000</b><span class="pkg-price">12 video</span></span>
+                  <span class="pkg-desc">Top-up saldo dapat 12 video. Saldo tidak kedaluwarsa, pakai kapan saja.</span>
+                </label>
+                <label class="pkg-opt">
+                  <input type="radio" name="pkg" value="saldo20" />
+                  <span class="pkg-main"><b>Saldo Rp20.000</b><span class="pkg-price">25 video</span></span>
+                  <span class="pkg-desc">Top-up saldo dapat 25 video — jatuhnya Rp800 per video. Saldo tidak kedaluwarsa.</span>
+                </label>
+                <label class="pkg-opt">
+                  <input type="radio" name="pkg" value="saldo50" />
+                  <span class="pkg-tag">Paling murah per video</span>
+                  <span class="pkg-main"><b>Saldo Rp50.000</b><span class="pkg-price">65 video</span></span>
+                  <span class="pkg-desc">Top-up saldo dapat 65 video — jatuhnya sekitar Rp769 per video. Saldo tidak kedaluwarsa.</span>
+                </label>
+                <label class="pkg-opt">
                   <input type="radio" name="pkg" value="daily" />
                   <span class="pkg-tag">Lebih hemat</span>
                   <span class="pkg-main"><b>Paket Harian</b><span class="pkg-price">Rp5.000</span></span>
                   <span class="pkg-desc">Maks 10 video dalam sehari — jatuhnya cuma Rp500 per video. Durasi 15 atau 30 detik, semua gaya bisa dipilih.</span>
                 </label>
+                <label class="pkg-opt">
+                  <input type="radio" name="pkg" value="weekly" />
+                  <span class="pkg-main"><b>Paket Mingguan</b><span class="pkg-price">Rp25.000</span></span>
+                  <span class="pkg-desc">Maks 35 video per minggu (5 video per hari) — buat yang upload tiap hari.</span>
+                </label>
               </div>
-              <p class="f-hint">Kedua paket sama-sama download langsung di halaman ini, dan link download berlaku 3 hari sejak video siap.</p>
+              <p class="f-hint">Semua pilihan sama-sama download langsung di halaman ini, dan link download berlaku 3 hari sejak video siap. Saldo tidak kedaluwarsa — top-up sekali, pakai kapan saja.</p>
 
               <label class="f-label" for="fName">Nama kamu</label>
               <input type="text" id="fName" placeholder="cth. Sari" autocomplete="name" />
@@ -825,8 +874,8 @@
       <!-- HARGA -->
       <section class="block wrap" id="harga">
         <div class="sec-head">
-          <h2>Dua pilihan harga, pilih yang cocok</h2>
-          <p>Order sesekali? Bayar per video. Upload tiap hari? Ambil Paket Harian — sekali bayar, bebas bikin sampai 10 video sehari.</p>
+          <h2>Semua pilihan harga, pilih yang cocok</h2>
+          <p>Order sesekali? Bayar per video. Mau lebih hemat? Ambil Paket Hemat atau top-up saldo yang tidak kedaluwarsa. Upload tiap hari? Ada Paket Harian dan Paket Mingguan.</p>
         </div>
         <div class="price-grid">
           <div class="p-card">
@@ -844,6 +893,49 @@
             </ul>
             <button type="button" class="btn btn-ghost" data-pkg-select="single">Pilih Per Video — Rp1.000</button>
           </div>
+          <div class="p-card">
+            <p class="p-name">Paket Hemat — sekali bayar</p>
+            <p class="p-sub" style="margin-top:8px;">Beli beberapa video sekaligus, lebih murah dari harga satuan. Sekali bayar, tanpa langganan.</p>
+            <div class="p-opts">
+              <div class="p-opt">
+                <div class="p-opt-info"><b>5 video</b><span>Hemat Rp500 dari harga satuan</span></div>
+                <div class="p-opt-side"><span class="p-opt-price">Rp4.500</span><button type="button" class="btn btn-ghost btn-sm" data-pkg-select="hemat5">Pilih</button></div>
+              </div>
+              <div class="p-opt">
+                <div class="p-opt-info"><b>10 video</b><span>Hemat Rp2.000 — jatuhnya Rp800 / video</span></div>
+                <div class="p-opt-side"><span class="p-opt-price">Rp8.000</span><button type="button" class="btn btn-ghost btn-sm" data-pkg-select="hemat10">Pilih</button></div>
+              </div>
+            </div>
+            <ul>
+              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Durasi 15 atau 30 detik, bebas campur</li>
+              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Semua gaya video bisa dipilih</li>
+              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Preview gratis &amp; naskah disetujui dulu, sama seperti per video</li>
+              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Revisi kecil gratis 1× per video</li>
+            </ul>
+          </div>
+          <div class="p-card">
+            <p class="p-name">Saldo top-up — tidak kedaluwarsa</p>
+            <p class="p-sub" style="margin-top:8px;">Top-up sekali, saldonya jadi jatah video yang bisa dipakai kapan saja. Nggak harus habis dalam sehari — ini yang bikin gampang order terus.</p>
+            <div class="p-opts">
+              <div class="p-opt">
+                <div class="p-opt-info"><b>12 video</b><span>Jatuhnya sekitar Rp833 / video</span></div>
+                <div class="p-opt-side"><span class="p-opt-price">Rp10.000</span><button type="button" class="btn btn-ghost btn-sm" data-pkg-select="saldo10">Pilih</button></div>
+              </div>
+              <div class="p-opt">
+                <div class="p-opt-info"><b>25 video</b><span>Jatuhnya Rp800 / video</span></div>
+                <div class="p-opt-side"><span class="p-opt-price">Rp20.000</span><button type="button" class="btn btn-ghost btn-sm" data-pkg-select="saldo20">Pilih</button></div>
+              </div>
+              <div class="p-opt">
+                <div class="p-opt-info"><b>65 video</b><span>Jatuhnya sekitar Rp769 / video</span></div>
+                <div class="p-opt-side"><span class="p-opt-price">Rp50.000</span><button type="button" class="btn btn-ghost btn-sm" data-pkg-select="saldo50">Pilih</button></div>
+              </div>
+            </div>
+            <ul>
+              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Saldo tidak kedaluwarsa</b> — sisa saldo bulan ini tetap bisa dipakai bulan depan</span></li>
+              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Top-up sekali, order berkali-kali tanpa bayar ulang tiap video</li>
+              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Durasi 15 atau 30 detik, semua gaya bisa dipilih</li>
+            </ul>
+          </div>
           <div class="p-card hot">
             <span class="p-badge">Paling hemat buat yang rajin upload</span>
             <p class="p-name">Paket Harian</p>
@@ -859,6 +951,29 @@
             </ul>
             <button type="button" class="btn btn-dark" data-pkg-select="daily">Pilih Paket Harian — Rp5.000</button>
           </div>
+          <div class="p-card wide">
+            <p class="p-name">Paket Mingguan</p>
+            <p class="rp">Rp25.000 <small>/ minggu</small></p>
+            <p class="p-sub">Buat affiliator yang upload tiap hari: maks 35 video per minggu (5 video per hari) — jatuhnya sekitar Rp714 per video.</p>
+            <ul>
+              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Maks 35 video per minggu</b> — dibatasi 5 video per hari biar kualitas tiap video tetap terjaga</span></li>
+              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Durasi 15 atau 30 detik, bebas campur</li>
+              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Semua gaya video bisa dipilih</li>
+              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Preview gratis &amp; naskah disetujui dulu, sama seperti paket lain</li>
+              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Tanpa watermark setelah pembayaran</li>
+            </ul>
+            <button type="button" class="btn btn-ghost" data-pkg-select="weekly">Pilih Paket Mingguan — Rp25.000</button>
+          </div>
+        </div>
+        <div class="honest-note">
+          <h3>Harga jujur, tanpa jebakan</h3>
+          <ul>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Harga yang kamu lihat = harga yang kamu bayar. Tidak ada biaya tersembunyi.</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Saldo tidak kedaluwarsa — pakai kapan saja.</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Preview gratis — lihat dulu hasilnya sebelum bayar.</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Bayar hanya kalau kamu suka preview-nya.</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Revisi kecil gratis 1× — ganti kata atau ganti nada suara.</li>
+          </ul>
         </div>
         <div class="vs-card" style="margin-top:14px;">
           <h3>Bandingkan sendiri</h3>
@@ -866,8 +981,11 @@
           <div class="vs-row"><span>Bikin sendiri (2–3 jam)</span><b>waktu jualan habis buat ngedit</b></div>
           <div class="vs-row"><span>Aplikasi edit premium</span><b>langganan bulanan + tetap ngedit sendiri</b></div>
           <div class="vs-row"><span>UGC Seribu — Per video</span><b class="cheap">Rp1.000 / video, tinggal posting</b></div>
+          <div class="vs-row"><span>UGC Seribu — Paket Hemat 10</span><b class="cheap">Rp8.000 / 10 video (Rp800 / video)</b></div>
+          <div class="vs-row"><span>UGC Seribu — Saldo Rp50.000</span><b class="cheap">65 video, tidak kedaluwarsa (±Rp769 / video)</b></div>
           <div class="vs-row"><span>UGC Seribu — Paket Harian</span><b class="cheap">Rp5.000 / hari, maks 10 video</b></div>
-          <p style="color:var(--muted); font-size:.88rem; margin-top:16px;">Upload 2 video sehari selama sebulan = 60 video. Lewat editor itu Rp1,5–3 juta; per video di sini Rp60.000; pakai Paket Harian cukup Rp30.000 (6 hari paket).</p>
+          <div class="vs-row"><span>UGC Seribu — Paket Mingguan</span><b class="cheap">Rp25.000 / minggu, maks 35 video</b></div>
+          <p style="color:var(--muted); font-size:.88rem; margin-top:16px;">Upload 2 video sehari selama sebulan = 60 video. Lewat editor itu Rp1,5–3 juta; per video di sini Rp60.000; pakai Paket Harian cukup Rp30.000 (6 hari paket); atau top-up saldo Rp50.000 dapat 65 video tanpa batas waktu.</p>
         </div>
       </section>
 
@@ -1006,7 +1124,13 @@
 
         var PKG = {
           single: { label: "Per video — Rp1.000", price: "Rp1.000" },
-          daily: { label: "Paket Harian — Rp5.000, maks 10 video/hari", price: "Rp5.000" }
+          hemat5: { label: "Paket Hemat — 5 video, Rp4.500 (sekali bayar)", price: "Rp4.500" },
+          hemat10: { label: "Paket Hemat — 10 video, Rp8.000 (sekali bayar)", price: "Rp8.000" },
+          saldo10: { label: "Saldo Rp10.000 — 12 video, tidak kedaluwarsa", price: "Rp10.000" },
+          saldo20: { label: "Saldo Rp20.000 — 25 video, tidak kedaluwarsa", price: "Rp20.000" },
+          saldo50: { label: "Saldo Rp50.000 — 65 video, tidak kedaluwarsa", price: "Rp50.000" },
+          daily: { label: "Paket Harian — Rp5.000, maks 10 video/hari", price: "Rp5.000" },
+          weekly: { label: "Paket Mingguan — Rp25.000, maks 35 video/minggu (5 video/hari)", price: "Rp25.000" }
         };
 
         function setPkg(v) {
@@ -1015,8 +1139,10 @@
           document.querySelectorAll('input[name="pkg"]').forEach(function (r) {
             r.checked = r.value === v;
           });
-          $("pkgOptSingle").classList.toggle("sel", v === "single");
-          $("pkgOptDaily").classList.toggle("sel", v === "daily");
+          document.querySelectorAll(".pkg-opt").forEach(function (o) {
+            var inp = o.querySelector('input[name="pkg"]');
+            o.classList.toggle("sel", !!inp && inp.value === v);
+          });
           els.payAmount.textContent = PKG[v].price;
           els.payPackage.textContent = PKG[v].label;
           if (!state.paid) els.btnPay.textContent = "Simulasi Bayar " + PKG[v].price;
@@ -1266,7 +1392,7 @@
           var lines = [
             "ORDER VIDEO UGC — UGC SERIBU",
             "Kode order : " + (state.orderCode || "-"),
-            "Paket      : " + PKG[state.pkgChoice].label + (state.pkgChoice === "daily" ? " (berlaku sehari, maks 10 video)" : ""),
+            "Paket      : " + PKG[state.pkgChoice].label,
             "Nama       : " + (els.name.value.trim() || "-"),
             "Email      : " + (els.email.value.trim() || "- (opsional, dikosongkan)"),
             "Pengiriman : Download langsung di halaman setelah bayar" + (els.email.value.trim() ? " + link download dikirim ke email sebagai cadangan" : ""),
