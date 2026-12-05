@@ -1126,7 +1126,7 @@
           imgSrc: null, imgEl: null,
           scenes: [], duration: 15, playing: false,
           startTs: 0, elapsedBefore: 0, raf: 0,
-          orderCode: null, paid: false, generated: false,
+          orderCode: null, orderUuid: null, paid: false, generated: false,
           approved: false, saving: false, revisionsUsed: 0, revisionNotes: [],
           styleChoice: "masalah", durChoice: 15, pkgChoice: "single"
         };
@@ -1444,6 +1444,7 @@
           state.revisionsUsed = 0;
           state.revisionNotes = [];
           state.orderCode = "UGC-" + Math.floor(1000 + Math.random() * 9000);
+          state.orderUuid = newUuid();
 
           els.pvStyleBadge.textContent = STYLE_LABEL[getStyle()];
           els.pvDurBadge.textContent = fmt(state.duration) + " · 9:16";
@@ -1500,6 +1501,7 @@
 
         /* ---------- script approval & revision ---------- */
         var SUPABASE_ORDERS_URL = "https://mzsijcdgzsjlxjghjalf.supabase.co/rest/v1/orders";
+        var SUPABASE_STORAGE_BASE = "https://mzsijcdgzsjlxjghjalf.supabase.co/storage/v1/object/videos/orders/";
         var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7-XQfdDjg1Zk4Yao7iD7jw_PzKnmb7F";
         var BANNER_OK_TITLE = "Naskah disetujui — video masuk antrean produksi.";
         var BANNER_OK_SUB = "Produksi jalan pakai naskah di atas. Bagian bayar & download sudah kebuka di bawah. Perubahan konsep setelah ini dihitung order baru.";
@@ -1522,67 +1524,104 @@
           }).join("\n");
         }
 
+        function photoFileExt(file) {
+          var name = (file && file.name) || "";
+          var dot = name.lastIndexOf(".");
+          var ext = dot >= 0 ? name.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, "") : "";
+          return ext || "jpg";
+        }
+
         els.btnApprove.addEventListener("click", function () {
           if (!state.generated || state.approved || state.saving) return;
           state.saving = true;
           els.btnApprove.disabled = true;
-          els.btnApprove.textContent = "Menyimpan order…";
 
-          var orderId = newUuid();
-          var payload = {
-            id: orderId,
-            customer_name: els.name.value.trim(),
-            customer_email: els.email.value.trim(),
-            product_name: els.product.value.trim(),
-            product_link: els.link.value.trim(),
-            product_price: els.price.value.trim(),
-            product_highlights: els.benefit.value.trim(),
-            style: getStyle(),
-            duration: getDur(),
-            brief: els.brief.value.trim(),
-            package: state.pkgChoice,
-            script: approvedScriptText(),
-            script_status: "approved",
-            status: "pending"
-          };
+          if (!state.orderUuid) state.orderUuid = newUuid();
+          var orderId = state.orderUuid;
+          var photoFile = (els.photo.files && els.photo.files[0]) || null;
 
-          fetch(SUPABASE_ORDERS_URL, {
-            method: "POST",
-            headers: {
-              "apikey": SUPABASE_PUBLISHABLE_KEY,
-              "Content-Type": "application/json",
-              "Prefer": "return=minimal"
-            },
-            body: JSON.stringify(payload)
-          }).then(function (res) {
-            if (!res.ok) throw new Error("save failed: HTTP " + res.status);
-            state.saving = false;
-            try { localStorage.setItem("ugc_order_id", orderId); } catch (e) { /* storage unavailable */ }
-            state.approved = true;
-            els.approvePanel.hidden = true;
-            els.bannerTitle.textContent = BANNER_OK_TITLE;
-            els.bannerSub.textContent = BANNER_OK_SUB;
-            els.bannerSaved.textContent = "Order tersimpan — Kode: " + state.orderCode;
-            els.bannerSaved.hidden = false;
-            els.approvedBanner.classList.remove("save-err");
-            els.approvedBanner.classList.add("show");
-            els.payScriptStatus.textContent = state.revisionsUsed ? "Disetujui (setelah 1× revisi)" : "Disetujui tanpa revisi";
-            els.payCard.classList.add("show");
-            els.step2.classList.remove("on"); els.step2.classList.add("done");
-            els.step3.classList.add("done");
-            els.step4.classList.add("on");
-            toast("Naskah disetujui — video masuk produksi. Bagian bayar sudah kebuka.");
-            els.payCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          }).catch(function () {
+          function showApproveError(title, sub) {
             state.saving = false;
             els.btnApprove.disabled = false;
             els.btnApprove.textContent = APPROVE_BTN_LABEL;
-            els.bannerTitle.textContent = "Order belum tersimpan.";
-            els.bannerSub.textContent = "Gagal menyimpan order ke server, jadi bagian bayar belum dibuka. Cek koneksi internet kamu, lalu klik tombol “Setujui Naskah” lagi buat coba ulang.";
+            els.bannerTitle.textContent = title;
+            els.bannerSub.textContent = sub;
             els.bannerSaved.hidden = true;
             els.approvedBanner.classList.add("show", "save-err");
             els.approvedBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          });
+          }
+
+          function saveOrder(photoSent) {
+            els.btnApprove.textContent = "Menyimpan order…";
+            var payload = {
+              id: orderId,
+              customer_name: els.name.value.trim(),
+              customer_email: els.email.value.trim(),
+              product_name: els.product.value.trim(),
+              product_link: els.link.value.trim(),
+              product_price: els.price.value.trim(),
+              product_highlights: els.benefit.value.trim(),
+              style: getStyle(),
+              duration: getDur(),
+              brief: els.brief.value.trim(),
+              package: state.pkgChoice,
+              script: approvedScriptText(),
+              script_status: "approved",
+              status: "pending"
+            };
+
+            fetch(SUPABASE_ORDERS_URL, {
+              method: "POST",
+              headers: {
+                "apikey": SUPABASE_PUBLISHABLE_KEY,
+                "Content-Type": "application/json",
+                "Prefer": "return=minimal"
+              },
+              body: JSON.stringify(payload)
+            }).then(function (res) {
+              if (!res.ok) throw new Error("save failed: HTTP " + res.status);
+              state.saving = false;
+              try { localStorage.setItem("ugc_order_id", orderId); } catch (e) { /* storage unavailable */ }
+              state.approved = true;
+              els.approvePanel.hidden = true;
+              els.bannerTitle.textContent = BANNER_OK_TITLE;
+              els.bannerSub.textContent = BANNER_OK_SUB;
+              els.bannerSaved.textContent = "Order tersimpan — Kode: " + state.orderCode + (photoSent ? " · Foto produk terkirim." : "");
+              els.bannerSaved.hidden = false;
+              els.approvedBanner.classList.remove("save-err");
+              els.approvedBanner.classList.add("show");
+              els.payScriptStatus.textContent = state.revisionsUsed ? "Disetujui (setelah 1× revisi)" : "Disetujui tanpa revisi";
+              els.payCard.classList.add("show");
+              els.step2.classList.remove("on"); els.step2.classList.add("done");
+              els.step3.classList.add("done");
+              els.step4.classList.add("on");
+              toast("Naskah disetujui — video masuk produksi. Bagian bayar sudah kebuka.");
+              els.payCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }).catch(function () {
+              showApproveError("Order belum tersimpan.", "Gagal menyimpan order ke server, jadi bagian bayar belum dibuka. Cek koneksi internet kamu, lalu klik tombol “Setujui Naskah” lagi buat coba ulang.");
+            });
+          }
+
+          if (photoFile) {
+            els.btnApprove.textContent = "Mengirim foto produk…";
+            var uploadUrl = SUPABASE_STORAGE_BASE + orderId + "/product." + photoFileExt(photoFile);
+            fetch(uploadUrl, {
+              method: "POST",
+              headers: {
+                "apikey": SUPABASE_PUBLISHABLE_KEY,
+                "Content-Type": photoFile.type || "application/octet-stream",
+                "x-upsert": "true"
+              },
+              body: photoFile
+            }).then(function (res) {
+              if (!res.ok) throw new Error("upload failed: HTTP " + res.status);
+              saveOrder(true);
+            }).catch(function () {
+              showApproveError("Foto produk gagal terkirim.", "Foto produknya belum berhasil di-upload, jadi ordernya belum disimpan. Cek koneksi internet kamu, lalu klik tombol “Setujui Naskah” lagi buat coba ulang.");
+            });
+          } else {
+            saveOrder(false);
+          }
         });
 
         els.btnRevise.addEventListener("click", function () {
