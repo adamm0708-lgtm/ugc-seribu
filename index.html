@@ -318,6 +318,9 @@
       .approved-banner { display: none; margin-top: 18px; background: var(--ok-bg); color: var(--ok); border-radius: 16px; padding: 16px 18px; font-weight: 700; font-size: .93rem; }
       .approved-banner.show { display: block; }
       .approved-banner span { display: block; font-weight: 600; font-size: .86rem; margin-top: 3px; }
+      .approved-banner span[hidden] { display: none; }
+      .approved-banner .ab-title { font-weight: 700; font-size: .93rem; margin-top: 0; }
+      .approved-banner.save-err { background: var(--warn-bg); color: var(--warn-ink); }
 
       /* ---------- payment ---------- */
       .pay-card { display: none; }
@@ -656,8 +659,9 @@
                   </div>
                 </div>
               </div>
-              <div class="approved-banner" id="approvedBanner">Naskah disetujui — video masuk antrean produksi.
-                <span>Produksi jalan pakai naskah di atas. Bagian bayar &amp; download sudah kebuka di bawah. Perubahan konsep setelah ini dihitung order baru.</span>
+              <div class="approved-banner" id="approvedBanner"><span class="ab-title" id="bannerTitle">Naskah disetujui — video masuk antrean produksi.</span>
+                <span id="bannerSub">Produksi jalan pakai naskah di atas. Bagian bayar &amp; download sudah kebuka di bawah. Perubahan konsep setelah ini dihitung order baru.</span>
+                <span id="bannerSaved" hidden></span>
               </div>
             </div>
 
@@ -1081,6 +1085,7 @@
           btnPoster: $("btnPoster"), btnBrief: $("btnBrief"), btnCopy: $("btnCopy"),
           step1: $("stepChip1"), step2: $("stepChip2"), step3: $("stepChip3"), step4: $("stepChip4"),
           approvePanel: $("approvePanel"), approvedBanner: $("approvedBanner"),
+          bannerTitle: $("bannerTitle"), bannerSub: $("bannerSub"), bannerSaved: $("bannerSaved"),
           btnApprove: $("btnApprove"), btnRevise: $("btnRevise"),
           revForm: $("revForm"), revTone: $("revTone"), revNote: $("revNote"), revErr: $("revErr"),
           btnRevSubmit: $("btnRevSubmit"), btnRevCancel: $("btnRevCancel"),
@@ -1122,7 +1127,7 @@
           scenes: [], duration: 15, playing: false,
           startTs: 0, elapsedBefore: 0, raf: 0,
           orderCode: null, paid: false, generated: false,
-          approved: false, revisionsUsed: 0, revisionNotes: [],
+          approved: false, saving: false, revisionsUsed: 0, revisionNotes: [],
           styleChoice: "masalah", durChoice: 15, pkgChoice: "single"
         };
 
@@ -1466,7 +1471,11 @@
 
           /* approval gate: reset and show the approval panel, payment stays locked */
           els.approvePanel.hidden = false;
-          els.approvedBanner.classList.remove("show");
+          els.approvedBanner.classList.remove("show", "save-err");
+          els.bannerTitle.textContent = "Naskah disetujui — video masuk antrean produksi.";
+          els.bannerSub.textContent = "Produksi jalan pakai naskah di atas. Bagian bayar & download sudah kebuka di bawah. Perubahan konsep setelah ini dihitung order baru.";
+          els.bannerSaved.hidden = true;
+          els.bannerSaved.textContent = "";
           els.revForm.hidden = true;
           els.revErr.classList.remove("show");
           els.revNote.value = "";
@@ -1475,6 +1484,7 @@
           els.revApplied.classList.remove("show");
           els.revApplied.textContent = "";
           els.btnApprove.disabled = false;
+          els.btnApprove.textContent = "Setujui Naskah — Lanjut Bikin Video";
           els.btnRevise.disabled = false;
           els.btnRevise.textContent = "Minta Revisi Kecil (Gratis 1×)";
 
@@ -1489,18 +1499,90 @@
         });
 
         /* ---------- script approval & revision ---------- */
+        var SUPABASE_ORDERS_URL = "https://mzsijcdgzsjlxjghjalf.supabase.co/rest/v1/orders";
+        var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7-XQfdDjg1Zk4Yao7iD7jw_PzKnmb7F";
+        var BANNER_OK_TITLE = "Naskah disetujui — video masuk antrean produksi.";
+        var BANNER_OK_SUB = "Produksi jalan pakai naskah di atas. Bagian bayar & download sudah kebuka di bawah. Perubahan konsep setelah ini dihitung order baru.";
+        var APPROVE_BTN_LABEL = "Setujui Naskah — Lanjut Bikin Video";
+
+        function newUuid() {
+          if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+          return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+            var r = (Math.random() * 16) | 0;
+            var v = c === "x" ? r : (r & 0x3) | 0x8;
+            return v.toString(16);
+          });
+        }
+
+        function approvedScriptText() {
+          return state.scenes.map(function (sc) {
+            return "[" + fmt(sc.from) + "–" + fmt(sc.to) + "] " + sc.label +
+              "\n  Teks layar: " + sc.screen +
+              "\n  VO: " + sc.vo;
+          }).join("\n");
+        }
+
         els.btnApprove.addEventListener("click", function () {
-          if (!state.generated || state.approved) return;
-          state.approved = true;
-          els.approvePanel.hidden = true;
-          els.approvedBanner.classList.add("show");
-          els.payScriptStatus.textContent = state.revisionsUsed ? "Disetujui (setelah 1× revisi)" : "Disetujui tanpa revisi";
-          els.payCard.classList.add("show");
-          els.step2.classList.remove("on"); els.step2.classList.add("done");
-          els.step3.classList.add("done");
-          els.step4.classList.add("on");
-          toast("Naskah disetujui — video masuk produksi. Bagian bayar sudah kebuka.");
-          els.payCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          if (!state.generated || state.approved || state.saving) return;
+          state.saving = true;
+          els.btnApprove.disabled = true;
+          els.btnApprove.textContent = "Menyimpan order…";
+
+          var orderId = newUuid();
+          var payload = {
+            id: orderId,
+            customer_name: els.name.value.trim(),
+            customer_email: els.email.value.trim(),
+            product_name: els.product.value.trim(),
+            product_link: els.link.value.trim(),
+            product_price: els.price.value.trim(),
+            product_highlights: els.benefit.value.trim(),
+            style: getStyle(),
+            duration: getDur(),
+            brief: els.brief.value.trim(),
+            package: state.pkgChoice,
+            script: approvedScriptText(),
+            script_status: "approved",
+            status: "pending"
+          };
+
+          fetch(SUPABASE_ORDERS_URL, {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_PUBLISHABLE_KEY,
+              "Content-Type": "application/json",
+              "Prefer": "return=minimal"
+            },
+            body: JSON.stringify(payload)
+          }).then(function (res) {
+            if (!res.ok) throw new Error("save failed: HTTP " + res.status);
+            state.saving = false;
+            try { localStorage.setItem("ugc_order_id", orderId); } catch (e) { /* storage unavailable */ }
+            state.approved = true;
+            els.approvePanel.hidden = true;
+            els.bannerTitle.textContent = BANNER_OK_TITLE;
+            els.bannerSub.textContent = BANNER_OK_SUB;
+            els.bannerSaved.textContent = "Order tersimpan — Kode: " + state.orderCode;
+            els.bannerSaved.hidden = false;
+            els.approvedBanner.classList.remove("save-err");
+            els.approvedBanner.classList.add("show");
+            els.payScriptStatus.textContent = state.revisionsUsed ? "Disetujui (setelah 1× revisi)" : "Disetujui tanpa revisi";
+            els.payCard.classList.add("show");
+            els.step2.classList.remove("on"); els.step2.classList.add("done");
+            els.step3.classList.add("done");
+            els.step4.classList.add("on");
+            toast("Naskah disetujui — video masuk produksi. Bagian bayar sudah kebuka.");
+            els.payCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }).catch(function () {
+            state.saving = false;
+            els.btnApprove.disabled = false;
+            els.btnApprove.textContent = APPROVE_BTN_LABEL;
+            els.bannerTitle.textContent = "Order belum tersimpan.";
+            els.bannerSub.textContent = "Gagal menyimpan order ke server, jadi bagian bayar belum dibuka. Cek koneksi internet kamu, lalu klik tombol “Setujui Naskah” lagi buat coba ulang.";
+            els.bannerSaved.hidden = true;
+            els.approvedBanner.classList.add("show", "save-err");
+            els.approvedBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
         });
 
         els.btnRevise.addEventListener("click", function () {
