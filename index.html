@@ -1609,12 +1609,12 @@
               method: "POST",
               headers: {
                 "apikey": SUPABASE_PUBLISHABLE_KEY,
-                "Content-Type": photoFile.type || "application/octet-stream",
-                "x-upsert": "true"
+                "Content-Type": photoFile.type || "application/octet-stream"
               },
               body: photoFile
             }).then(function (res) {
-              if (!res.ok) throw new Error("upload failed: HTTP " + res.status);
+              /* 409 = file already exists at this path (e.g. approve clicked again) — treat as uploaded */
+              if (!res.ok && res.status !== 409) throw new Error("upload failed: HTTP " + res.status);
               saveOrder(true);
             }).catch(function () {
               showApproveError("Foto produk gagal terkirim.", "Foto produknya belum berhasil di-upload, jadi ordernya belum disimpan. Cek koneksi internet kamu, lalu klik tombol “Setujui Naskah” lagi buat coba ulang.");
